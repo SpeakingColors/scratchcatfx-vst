@@ -24,6 +24,12 @@ Scratch Cat FX is a scratch effect plugin. It records the sound coming from your
 # FX chain
 - Three slots in series, each with a Type (Off, Filter, Echo, Reverb, Flanger, Crush), an On switch, an Amount and a Mix. FX chain mix scales all three. Echo beats sets the echo time in beats.
 
+# About and updates
+- The About & Support window has two buttons for updates and the source code.
+- Open Studio 87 Gear Updater: opens Studio 87 Gear Updater to check this plugin for updates. Nothing is sent anywhere. If it is not installed, the GitHub page opens instead and a one-line note tells you so.
+- Open on GitHub: opens this plugin's home page on GitHub in your browser. Nothing is sent by the plugin.
+- Get Studio 87 Gear Updater from github.com/SpeakingColors/gearupdater/releases.
+
 # Recommendations
 - Start with the chain mix near 60 percent and add one effect at a time.
 - Use Brake and Backspin for build-up endings, and automate Hand on platter and Platter speed for scratches.

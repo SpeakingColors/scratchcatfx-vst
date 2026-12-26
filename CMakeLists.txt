@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(scratchcatfx VERSION 0.2.0 LANGUAGES C CXX)
+project(scratchcatfx VERSION 0.2.1 LANGUAGES C CXX)
 
 include(FetchContent)
 FetchContent_Declare(juce GIT_REPOSITORY https://github.com/juce-framework/JUCE.git

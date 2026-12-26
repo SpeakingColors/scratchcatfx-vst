@@ -1,3 +1,5 @@
+#include "S87Ui.h"
+#include "BrandHead.h"
 #include "ScratchFxEditor.h"
 #include "Studio87Link.h"
 #include <catui/CatLookAndFeel.h>
@@ -8,7 +10,7 @@ using juce::Colour; using juce::Rectangle; using juce::String;
 namespace
 {
 // Canvas: the approved mockup window, 1700 x 900 with 30 px wood cheeks. Every position below is in that canvas.
-constexpr int kBaseW = 1700, kBaseH = 900, kMinW = 900, kMaxW = 3400, kCheek = 30;
+constexpr int kBaseW = 1700, kBaseH = 866, kMinW = 900, kMaxW = 3400, kCheek = 30;
 const Colour kGround(0xff15161a), kPanel(0xff1c1d22), kLine(0xff2b2d34), kLine2(0xff3a3d46), kInk(0xfff4f5f7), kDim(0xffa9adb8), kDisp(0xff06080a), kGrid(0xff1b2523);
 const Colour kOrange(0xffFF8A3D), kPeach(0xffF6A970), kTeal(0xff4FD1C5), kYellow(0xffF2D16B), kGreen(0xff7FD48A), kPink(0xffF28BA8), kBtn(0xff202228), kSeg(0xff94938e), kScale(0xff8d93e0);
 const Colour kPad[8] = { Colour(0xffF28BA8), Colour(0xffF2D16B), Colour(0xff4FD1C5), Colour(0xffB99BEA), Colour(0xffF6A970), Colour(0xff7FB6F2), Colour(0xff8FD48A), Colour(0xffECEAE4) };
@@ -17,8 +19,7 @@ enum Style { sNormal = 0, sOutline, sSegment, sKill };
 
 juce::Font mkFont(float size, bool bold = false, float kern = 0.f, bool mono = false)
 {
-    juce::Font f(mono ? juce::FontOptions(juce::Font::getDefaultMonospacedFontName(), size, bold ? juce::Font::bold : juce::Font::plain)
-                      : juce::FontOptions(size, bold ? juce::Font::bold : juce::Font::plain));
+    juce::Font f(mono ? s87::numbers(size) : s87::words(size, bold));
     if (kern > 0.f) f.setExtraKerningFactor(kern);
     return f;
 }
@@ -689,7 +690,7 @@ struct ScratchFxEditor::Impl : public juce::Component
     {
         g.setColour(kGround); g.fillRect(kCheek, 0, kBaseW - 2 * kCheek, kBaseH);
         // header
-        catui::drawCatHead(g, { 44.f, 15.f, 40.f, 38.f }, kInk, kGround);
+        drawBrandHead(g, { 42.f, 11.f, 44.f, 44.f });
         txt(g, "SCRATCH CAT FX", { 92, 10, 300, 36 }, 29.f, kInk, juce::Justification::centredLeft, true, 0.14f);
         txt(g, "STUDIO 87", { 93, 40, 200, 16 }, 12.5f, Colour(0xffFFD100), juce::Justification::centredLeft, false, 0.3f);
         g.setColour(kLine); g.drawHorizontalLine(64, 44.f, 1656.f);
@@ -730,16 +731,12 @@ struct ScratchFxEditor::Impl : public juce::Component
         auto yOf = [](Rectangle<float> r, float db, float lo) { return r.getBottom() - 4.f - (r.getHeight() - 8.f) * (db - lo) / (0.f - lo); };
         static const int vl[6] = { 0, -6, -12, -24, -36, -48 };
         for (int d : vl) { const float y = yOf(vu, (float) d, -48.f); g.setColour(kGrid); g.drawHorizontalLine((int) y, vu.getX() + 1, vu.getRight() - 1); txt(g, String(d), { (int) vu.getX() + 2, (int) y - 6, 14, 12 }, 8.5f, kDim.withAlpha(0.7f), juce::Justification::centredLeft, false, 0.f, true); }
-        { const float db = juce::jlimit(-48.f, 0.f, dbOf(proc.engine.vuDeck.load())); const float y = yOf(vu, db, -48.f); g.setColour(db > -1.f ? Colour(0xffff4060) : kOrange); g.fillRect(vu.getX() + 18.f, y, 14.f, vu.getBottom() - 4.f - y); }
+        { const float db = juce::jlimit(-48.f, 0.f, dbOf(proc.engine.vuDeck.load())); const float y = yOf(vu, db, -48.f); juce::ignoreUnused(y); s87::levelBar(g, { vu.getX() + 18.f, vu.getY() + 4.f, 14.f, vu.getHeight() - 8.f }, db, -48.f); }
         for (int d = 0; d >= -54; d -= 6) { const float y = yOf(mt, (float) d, -54.f); g.setColour(kGrid); g.drawHorizontalLine((int) y, mt.getX() + 1, mt.getRight() - 1); txt(g, String(d), { (int) mt.getCentreX() - 20, (int) y - 6, 40, 12 }, 9.f, kScale, juce::Justification::centred, false, 0.f, true); }
-        auto bar = [&](float v, Rectangle<float> r, float hold) { const float db = juce::jlimit(-54.f, 0.f, dbOf(v)); const float y = yOf(mt, db, -54.f); g.setColour(db > -1.f ? Colour(0xffff4060) : kOrange.withAlpha(0.9f)); g.fillRect(r.getX(), y, r.getWidth(), mt.getBottom() - 4.f - y);
+        auto bar = [&](float v, Rectangle<float> r, float hold) { const float db = juce::jlimit(-54.f, 0.f, dbOf(v)); const float y = yOf(mt, db, -54.f); juce::ignoreUnused(y); s87::levelBar(g, { r.getX(), mt.getY() + 4.f, r.getWidth(), mt.getHeight() - 8.f }, db, -54.f);
                                                            const float hy = yOf(mt, juce::jlimit(-54.f, 0.f, dbOf(hold)), -54.f); g.setColour(juce::Colours::white); g.fillRect(r.getX(), hy - 1.f, r.getWidth(), 2.f); };
         bar(proc.engine.peakL.load(), { mt.getX() + 4.f, 0.f, 104.f, 0.f }, holdL); bar(proc.engine.peakR.load(), { mt.getX() + 120.f, 0.f, 104.f, 0.f }, holdR);
         txt(g, "L", { (int) mt.getX() + 50, (int) mt.getBottom() - 14, 14, 12 }, 9.5f, kDim, juce::Justification::centred, true); txt(g, "R", { (int) mt.getX() + 166, (int) mt.getBottom() - 14, 14, 12 }, 9.5f, kDim, juce::Justification::centred, true);
-        // footer
-        g.setColour(kLine); g.drawHorizontalLine(865, 44.f, 1656.f);
-        txt(g, String::fromUTF8("STUDIO 87  \xc2\xb7  SCRATCH CAT FX V") + String(JucePlugin_VersionString), { 44, 872, 700, 18 }, 11.5f, kDim, juce::Justification::centredLeft, true, 0.2f);
-        txt(g, "WINDOW " + String((int) std::lround(100.0 * (double) ed.getWidth() / (double) kBaseW)) + " %", { 1400, 872, 256, 18 }, 11.5f, kDim, juce::Justification::centredRight, false, 0.2f);
     }
 };
 
